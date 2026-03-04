@@ -1,0 +1,58 @@
+/* Custom Mouse Cursor - Styles
+   CSS variables are injected via wp_head from plugin settings */
+
+/* Hide default cursor only when custom cursor is active */
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+/* Dot (inner) */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-dot-size, 8px);
+  height: var(--cursor-dot-size, 8px);
+  background: var(--cursor-color, #0073aa);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s, background-color 0.3s;
+  opacity: 0;
+}
+
+/* Ring (outer) */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-ring-size, 36px);
+  height: var(--cursor-ring-size, 36px);
+  border: var(--cursor-ring-border, 2px) solid var(--cursor-color, #0073aa);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.25s ease, opacity 0.3s, border-color 0.3s;
+  opacity: 0;
+}
+
+/* Hover state */
+.cursor-ring.is-hover {
+  transform: translate(-50%, -50%) scale(var(--cursor-hover-scale, 1.6));
+  border-color: var(--cursor-color, #0073aa);
+  opacity: 0.5;
+}
+
+/* Click state */
+.cursor-ring.is-click {
+  transform: translate(-50%, -50%) scale(var(--cursor-click-scale, 0.85));
+}
+
+/* Visible state */
+.cursor-dot.is-visible,
+.cursor-ring.is-visible {
+  opacity: 1;
+}

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Cursor Preview</title>
+<style>
+/* ============================================
+   CUSTOM CURSOR - CSS Variables (edit these!)
+   ============================================ */
+:root {
+  --cursor-color: #0073aa;
+  --cursor-dot-size: 8px;
+  --cursor-ring-size: 36px;
+  --cursor-ring-border: 2px;
+  --cursor-hover-scale: 1.6;
+  --cursor-smoothness: 0.15;
+  --cursor-click-scale: 0.85;
+}
+
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-dot-size);
+  height: var(--cursor-dot-size);
+  background: var(--cursor-color);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s, background-color 0.3s;
+  opacity: 0;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-ring-size);
+  height: var(--cursor-ring-size);
+  border: var(--cursor-ring-border) solid var(--cursor-color);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.25s ease, opacity 0.3s, border-color 0.3s;
+  opacity: 0;
+}
+
+.cursor-ring.is-hover {
+  transform: translate(-50%, -50%) scale(var(--cursor-hover-scale));
+  border-color: var(--cursor-color);
+  opacity: 0.5;
+}
+
+.cursor-ring.is-click {
+  transform: translate(-50%, -50%) scale(var(--cursor-click-scale));
+}
+
+.cursor-dot.is-visible,
+.cursor-ring.is-visible {
+  opacity: 1;
+}
+
+/* --- Preview page styles --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  min-height: 100vh;
+  padding: 60px 40px;
+}
+.container { max-width: 700px; margin: 0 auto; }
+h1 { font-size: 2rem; margin-bottom: 10px; }
+p { margin-bottom: 20px; color: #666; line-height: 1.6; }
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.card h2 { font-size: 1.1rem; margin-bottom: 15px; }
+a.demo-link {
+  color: var(--cursor-color);
+  text-decoration: underline;
+  margin-right: 20px;
+}
+button.demo-btn {
+  background: var(--cursor-color);
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  margin: 5px 5px 5px 0;
+}
+input[type="submit"] {
+  background: #333;
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  margin: 5px 5px 5px 0;
+}
+.elementor-button {
+  display: inline-block;
+  background: #e91e63;
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  margin: 5px 5px 5px 0;
+}
+.wp-block-button__link {
+  display: inline-block;
+  background: #4caf50;
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  margin: 5px 5px 5px 0;
+}
+.empty-area {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Custom Cursor Preview</h1>
+  <p>Move your mouse around to see the custom cursor. Hover over interactive elements below to see the ring scale effect. Click anywhere to see the click animation.</p>
+
+  <div class="card">
+    <h2>Links</h2>
+    <a href="#" class="demo-link" onclick="return false">Hover this link</a>
+    <a href="#" class="demo-link" onclick="return false">Another link</a>
+  </div>
+
+  <div class="card">
+    <h2>Buttons</h2>
+    <button class="demo-btn">Button</button>
+    <input type="submit" value="Submit Input">
+    <div class="elementor-button">.elementor-button</div>
+    <a href="#" class="wp-block-button__link" onclick="return false">.wp-block-button__link</a>
+    <div role="button" class="demo-btn" style="display:inline-block">[role="button"]</div>
+  </div>
+
+  <div class="card">
+    <h2>Empty Area</h2>
+    <div class="empty-area">Move cursor here — ring returns to normal size</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  if ("ontouchstart" in window || navigator.maxTouchPoints > 0) return;
+
+  var lerp =
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--cursor-smoothness"
+      )
+    ) || 0.15;
+
+  var dot = document.createElement("div");
+  dot.className = "cursor-dot";
+  var ring = document.createElement("div");
+  ring.className = "cursor-ring";
+  document.body.appendChild(dot);
+  document.body.appendChild(ring);
+
+  document.documentElement.classList.add("custom-cursor-active");
+
+  var mouseX = -100,
+    mouseY = -100,
+    ringX = -100,
+    ringY = -100,
+    isVisible = false;
+
+  var hoverSelector =
+    'a, button, input[type="submit"], .elementor-button, [role="button"], .wp-block-button__link';
+
+  document.addEventListener("mousemove", function (e) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (!isVisible) {
+      isVisible = true;
+      dot.classList.add("is-visible");
+      ring.classList.add("is-visible");
+    }
+  });
+
+  document.addEventListener("mouseleave", function () {
+    isVisible = false;
+    dot.classList.remove("is-visible");
+    ring.classList.remove("is-visible");
+  });
+  document.addEventListener("mouseenter", function () {
+    isVisible = true;
+    dot.classList.add("is-visible");
+    ring.classList.add("is-visible");
+  });
+
+  document.addEventListener(
+    "mouseover",
+    function (e) {
+      if (e.target.closest(hoverSelector)) ring.classList.add("is-hover");
+    },
+    true
+  );
+  document.addEventListener(
+    "mouseout",
+    function (e) {
+      if (e.target.closest(hoverSelector)) ring.classList.remove("is-hover");
+    },
+    true
+  );
+
+  document.addEventListener("mousedown", function () {
+    ring.classList.add("is-click");
+  });
+  document.addEventListener("mouseup", function () {
+    ring.classList.remove("is-click");
+  });
+
+  function render() {
+    ringX += (mouseX - ringX) * lerp;
+    ringY += (mouseY - ringY) * lerp;
+    dot.style.left = mouseX + "px";
+    dot.style.top = mouseY + "px";
+    ring.style.left = ringX + "px";
+    ring.style.top = ringY + "px";
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+
+</body>
+</html>

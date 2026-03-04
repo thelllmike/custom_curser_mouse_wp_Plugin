@@ -1,0 +1,59 @@
+=============================================
+  CUSTOM MOUSE CURSOR - WordPress Install Guide
+=============================================
+
+This package contains:
+  - custom-cursor.css   → The cursor styles
+  - custom-cursor.js    → The cursor logic
+  - functions-php-snippet.php → PHP snippet for loading the JS
+  - preview.html        → Local preview / test file
+
+
+STEP 1: Add the CSS
+---------------------------------------------
+1. In WordPress, go to: Appearance → Customize → Additional CSS
+2. Open "custom-cursor.css" and copy ALL contents
+3. Paste it into the Additional CSS box
+4. Click "Publish"
+
+
+STEP 2: Add the JavaScript (choose ONE method)
+---------------------------------------------
+
+METHOD A — Plugin (easiest)
+  1. Install the "WPCode" plugin (Insert Headers and Footers)
+  2. Go to: Code Snippets → Add Snippet → Custom Code → JS Snippet
+  3. Open "custom-cursor.js" and copy ALL contents
+  4. Paste it in, set location to "Site Wide Footer"
+  5. Activate the snippet
+
+METHOD B — functions.php (no plugin needed)
+  1. Upload "custom-cursor.js" to:
+     wp-content/themes/YOUR-THEME/js/custom-cursor.js
+  2. Go to: Appearance → Theme File Editor → functions.php
+  3. Open "functions-php-snippet.php" and copy the code
+  4. Paste it at the bottom of functions.php
+  5. Click "Update File"
+
+
+STEP 3: Customize (optional)
+---------------------------------------------
+Edit the CSS variables at the top of the CSS code:
+
+  --cursor-color        Color of dot & ring        (default: #0073aa)
+  --cursor-dot-size     Inner dot diameter          (default: 8px)
+  --cursor-ring-size    Outer ring diameter         (default: 36px)
+  --cursor-ring-border  Ring border thickness       (default: 2px)
+  --cursor-hover-scale  Ring scale on hover         (default: 1.6)
+  --cursor-smoothness   Ring follow speed           (default: 0.15)
+                        0.05 = very smooth/slow
+                        0.30 = snappy/fast
+  --cursor-click-scale  Ring shrink on click        (default: 0.85)
+
+
+NOTES
+---------------------------------------------
+- Works on desktop only. Touch/mobile devices keep the default cursor.
+- If JS fails to load, the default cursor stays — no broken experience.
+- Uses pointer-events:none so all clicks pass through normally.
+- Compatible with Elementor, Gutenberg blocks, and standard WordPress.

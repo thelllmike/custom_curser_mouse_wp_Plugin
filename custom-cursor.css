@@ -1,0 +1,68 @@
+/* ============================================
+   CUSTOM CURSOR - CSS Variables (edit these!)
+   ============================================ */
+:root {
+  --cursor-color: #0073aa;
+  --cursor-dot-size: 8px;
+  --cursor-ring-size: 36px;
+  --cursor-ring-border: 2px;
+  --cursor-hover-scale: 1.6;
+  --cursor-smoothness: 0.15;
+  --cursor-click-scale: 0.85;
+}
+
+/* Hide default cursor only when custom cursor is active */
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+/* Dot (inner) */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-dot-size);
+  height: var(--cursor-dot-size);
+  background: var(--cursor-color);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s, background-color 0.3s;
+  opacity: 0;
+}
+
+/* Ring (outer) */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-ring-size);
+  height: var(--cursor-ring-size);
+  border: var(--cursor-ring-border) solid var(--cursor-color);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.25s ease, opacity 0.3s, border-color 0.3s;
+  opacity: 0;
+}
+
+/* Hover state */
+.cursor-ring.is-hover {
+  transform: translate(-50%, -50%) scale(var(--cursor-hover-scale));
+  border-color: var(--cursor-color);
+  opacity: 0.5;
+}
+
+/* Click state */
+.cursor-ring.is-click {
+  transform: translate(-50%, -50%) scale(var(--cursor-click-scale));
+}
+
+/* Visible state */
+.cursor-dot.is-visible,
+.cursor-ring.is-visible {
+  opacity: 1;
+}
